@@ -1,0 +1,179 @@
+--// BRAINROT TRADER 🫱🫲 - Full Drag + Animation + Arcade Font
+--// Made by Th1nH Z 💖
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UIS = game:GetService("UserInputService")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Xóa GUI cũ
+if playerGui:FindFirstChild("BRAINROT_TRADER_UI") then
+    playerGui.BRAINROT_TRADER_UI:Destroy()
+end
+
+-- Tạo ScreenGui
+local mainUI = Instance.new("ScreenGui")
+mainUI.Name = "BRAINROT_TRADER_UI"
+mainUI.Parent = playerGui
+mainUI.ResetOnSpawn = false
+
+-- =========================================
+-- 🔘 TOGGLE PANEL
+-- =========================================
+
+local toggle = Instance.new("Frame")
+toggle.Size = UDim2.new(0, 180, 0, 45)
+toggle.Position = UDim2.new(0.05, 0, 0.4, 0)
+toggle.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+toggle.BackgroundTransparency = 0.2
+toggle.BorderColor3 = Color3.fromRGB(0, 0, 0)
+toggle.Parent = mainUI
+Instance.new("UICorner", toggle).CornerRadius = UDim.new(0, 8)
+
+local toggleBtn = Instance.new("TextButton")
+toggleBtn.Size = UDim2.new(1, 0, 1, 0)
+toggleBtn.BackgroundTransparency = 1
+toggleBtn.Text = "BRAINROT TRADER 🫱🫲"
+toggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+toggleBtn.Font = Enum.Font.Arcade
+toggleBtn.TextScaled = true
+toggleBtn.Parent = toggle
+
+-- =========================================
+-- 🪩 GUI LỚN + ANIMATION
+-- =========================================
+
+local bigGUI = Instance.new("Frame")
+bigGUI.Size = UDim2.new(0, 350, 0, 310)
+bigGUI.Position = UDim2.new(0.5, -175, 0.5, -155)
+bigGUI.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+bigGUI.BackgroundTransparency = 0.15
+bigGUI.BorderColor3 = Color3.fromRGB(0, 0, 0)
+bigGUI.Visible = false
+bigGUI.Parent = mainUI
+Instance.new("UICorner", bigGUI).CornerRadius = UDim.new(0, 12)
+
+local function ZoomIn()
+    bigGUI.Visible = true
+    bigGUI.Size = UDim2.new(0, 10, 0, 10)
+    TweenService:Create(bigGUI, TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+        Size = UDim2.new(0, 350, 0, 310)
+    }):Play()
+end
+
+local function ZoomOut()
+    TweenService:Create(bigGUI, TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.In), {
+        Size = UDim2.new(0, 10, 0, 10)
+    }):Play()
+    task.wait(0.18)
+    bigGUI.Visible = false
+end
+
+toggleBtn.MouseButton1Click:Connect(function()
+    if not bigGUI.Visible then
+        ZoomIn()
+    else
+        ZoomOut()
+    end
+end)
+
+-- =========================================
+-- 🟢🔴 TẠO BUTTON TOGGLE
+-- =========================================
+
+local function CreateToggle(name, posY)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0, 300, 0, 40)
+    btn.Position = UDim2.new(0.5, -150, 0, posY)
+    btn.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+    btn.BorderColor3 = Color3.fromRGB(0, 0, 0)
+    btn.Text = name .. " 🔴"
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.Font = Enum.Font.Arcade
+    btn.TextScaled = true
+    btn.Parent = bigGUI
+    Instance.new("UICorner", btn)
+
+    local state = false
+    btn.MouseButton1Click:Connect(function()
+        state = not state
+        btn.Text = name .. (state and " 🟢" or " 🔴")
+    end)
+end
+
+CreateToggle("AUTO ADD BRAINROT", 20)
+CreateToggle("AUTO CRART BRAINROT", 70)
+CreateToggle("APPLY", 220)
+
+-- =========================================
+-- 📝 TEXTBOX + NOTIFICATION
+-- =========================================
+
+local function CreateTextbox(title, posY)
+    local box = Instance.new("TextBox")
+    box.Size = UDim2.new(0, 300, 0, 40)
+    box.Position = UDim2.new(0.5, -150, 0, posY)
+    box.PlaceholderText = title
+    box.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+    box.Text = ""
+    box.TextColor3 = Color3.new(1, 1, 1)
+    box.Font = Enum.Font.Arcade
+    box.TextScaled = true
+    box.Parent = bigGUI
+    Instance.new("UICorner", box)
+
+    box.FocusLost:Connect(function(enter)
+        if enter and box.Text ~= "" then
+            game.StarterGui:SetCore("SendNotification", {
+                Title = "SUCCESS✅️";
+                Text = "[" .. box.Text .. "]";
+                Duration = 2;
+            })
+        end
+    end)
+end
+
+CreateTextbox("MUTATION", 120)
+CreateTextbox("TRAIT", 170)
+
+-- =========================================
+-- 📱 MOBILE + PC DRAG
+-- =========================================
+
+local function MakeDraggable(frame)
+    local dragging = false
+    local dragStart, startPos
+
+    frame.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 
+        or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            startPos = frame.Position
+        end
+    end)
+
+    frame.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch then
+            if dragging then
+                local delta = input.Position - dragStart
+                frame.Position = UDim2.new(
+                    startPos.X.Scale, startPos.X.Offset + delta.X,
+                    startPos.Y.Scale, startPos.Y.Offset + delta.Y
+                )
+            end
+        end
+    end)
+
+    UIS.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = false
+        end
+    end)
+end
+
+MakeDraggable(toggle)
+MakeDraggable(bigGUI)
